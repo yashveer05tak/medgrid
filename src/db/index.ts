@@ -25,6 +25,11 @@ function isLocalPglite(url: string): boolean {
 }
 
 function getPgliteClient(url: string): PGlite {
+  if (process.env.VERCEL) {
+    throw new Error(
+      "PGlite (pglite://) cannot be used on Vercel serverless functions. Set DATABASE_URL to a PostgreSQL connection string (e.g. Neon)."
+    );
+  }
   if (!globalThis.__pgliteClient) {
     const rawPath = url.replace("pglite://", "") || "./.pglite-data";
     const resolved = path.resolve(process.cwd(), rawPath);

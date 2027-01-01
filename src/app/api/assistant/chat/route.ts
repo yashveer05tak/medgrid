@@ -14,6 +14,10 @@ const TOOL_STATUS_LABELS: Record<string, string> = {
 
 const ASSISTANT_MODEL = "gemini-3.5-flash-lite";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
 function sseFrame(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
@@ -218,6 +222,7 @@ export async function POST(req: NextRequest) {
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
       Connection: "keep-alive",
     },
   });

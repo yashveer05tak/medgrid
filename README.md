@@ -33,4 +33,16 @@ Academic Project-II (B.Tech CSE, JIET, 2026–27) built from [Medical_Store_ERP_
   ```
 
 ## Vercel Deployment
-Set `DATABASE_URL` (Neon pooled connection string) and `JWT_SECRET` in Vercel Project Settings → Environment Variables, then deploy with `vercel` or Git integration.
+1. Provision a **Neon PostgreSQL** database (pooled connection string with `?sslmode=require`).
+2. Apply migrations to Neon from your machine (with `DATABASE_URL` set in your shell or `.env.local`):
+   ```bash
+   npx drizzle-kit migrate
+   npx tsx --env-file=.env.local src/db/seed.ts
+   ```
+   *(Or use `npx drizzle-kit push` for a fresh database directly from `src/db/schema.ts`.)*
+3. Import this GitHub repository into **Vercel** (framework preset: **Next.js** — auto-detected).
+4. Configure Environment Variables in **Vercel → Project Settings → Environment Variables**:
+   - `DATABASE_URL` — Neon pooled PostgreSQL connection string (**do not** use `pglite://` on Vercel)
+   - `JWT_SECRET` — random secret string (min 16 chars; recommended 64 hex chars via `openssl rand -hex 32`)
+   - `GEMINI_API_KEY` — optional; enables Medgrid Copilot (`/api/assistant/chat`)
+5. Deploy and verify `https://<your-app>.vercel.app/api/health` returns `{"ok":true,"service":"medgrid-erp"}`.
